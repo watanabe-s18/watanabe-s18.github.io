@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>other half</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f1ebdd;
+        --paper: #fbf9f3;
+        --ink: #16150f;
+        --ink-soft: #55503f;
+        --line: #d8d0ba;
+        --black-cell: #111110;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        min-height: 100dvh;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      .hidden { display: none !important; }
+
+      .app { max-width: 1180px; margin: 0 auto; padding: 28px 20px 64px; }
+
+      /* ---------- torn paper strip ---------- */
+      .torn-wrap { filter: drop-shadow(0 18px 28px rgba(38, 32, 16, 0.28)); }
+      .strip {
+        background: var(--paper);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .frame {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        aspect-ratio: 3 / 2;
+        background: var(--black-cell);
+        overflow: hidden;
+      }
+      .frame::after {
+        content: "";
+        position: absolute; top: 0; bottom: 0; left: 50%;
+        width: 1px; background: rgba(255,255,255,0.16);
+      }
+      .frame .half { position: relative; overflow: hidden; }
+      .frame .half img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .frame .half .tag {
+        position: absolute; left: 0; right: 0; bottom: 10px;
+        text-align: center; color: #cfc9b8; font-size: 12px; letter-spacing: .08em;
+      }
+      .frame .half .dashed-box {
+        position: absolute; inset: 10px;
+        border: 1.5px dashed rgba(255,255,255,0.45);
+      }
+      .seam-heart {
+        position: absolute; left: 50%; top: 50%;
+        transform: translate(-50%, -50%);
+        width: 58px; height: 52px; z-index: 3; pointer-events: none;
+      }
+
+      /* ---------- home ---------- */
+      .home-grid {
+        display: grid;
+        grid-template-columns: minmax(280px, 430px) minmax(300px, 470px);
+        gap: 48px;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100dvh - 120px);
+      }
+      .brand { font-size: 13px; color: var(--ink-soft); letter-spacing: .06em; margin: 0 0 18px; }
+      .star { width: 54px; height: 54px; margin-bottom: 10px; }
+      h1.display {
+        font-family: "Anton", sans-serif;
+        font-size: clamp(52px, 7.2vw, 84px);
+        line-height: 0.98;
+        margin: 0 0 22px;
+        letter-spacing: .01em;
+        font-weight: 400;
+      }
+      .lede { font-size: 15.5px; line-height: 1.85; color: #3c382c; margin: 0 0 28px; max-width: 34em; }
+      .home-actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+      .btn-primary {
+        background: var(--ink); color: #fdfbf5; border: none;
+        border-radius: 999px; padding: 14px 30px;
+        font-size: 16px; font-weight: 900; letter-spacing: .04em;
+        display: inline-flex; align-items: center; gap: 10px;
+      }
+      .btn-primary:active { transform: scale(.98); }
+      .btn-ghost {
+        background: transparent; color: var(--ink);
+        border: 2px solid var(--ink); border-radius: 999px;
+        padding: 12px 26px; font-size: 15px; font-weight: 700;
+      }
+      .how { margin: 34px 0 0; padding: 0; list-style: none; counter-reset: step; }
+      .how li {
+        counter-increment: step;
+        display: flex; gap: 14px; align-items: baseline;
+        padding: 10px 0; border-top: 1px solid var(--line);
+        font-size: 14px; line-height: 1.7; color: #3c382c;
+      }
+      .how li::before {
+        content: counter(step);
+        font-family: "Anton", sans-serif; font-size: 20px; color: var(--ink);
+        min-width: 20px;
+      }
+      .how li strong { color: var(--ink); }
+
+      /* ---------- booth ---------- */
+      .booth-head {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        max-width: 640px; margin: 0 auto 16px;
+      }
+      .btn-back {
+        background: transparent; border: none; font-size: 15px; font-weight: 700;
+        text-decoration: underline; text-underline-offset: 4px; padding: 8px 6px;
+      }
+      .pose-count { font-family: "Anton", sans-serif; font-size: 26px; letter-spacing: .03em; }
+      .side-label { font-size: 13px; color: var(--ink-soft); font-weight: 700; }
+      .flip-side {
+        margin-left: auto; background: transparent; border: 1.5px solid var(--ink);
+        border-radius: 999px; padding: 6px 14px; font-size: 12.5px; font-weight: 700;
+      }
+      .stage-wrap { max-width: 640px; margin: 0 auto; }
+      .stage {
+        position: relative; display: grid; grid-template-columns: 1fr 1fr;
+        aspect-ratio: 3 / 2; background: var(--black-cell);
+        border: 10px solid var(--paper);
+        box-shadow: 0 14px 30px rgba(38,32,16,.25);
+        overflow: hidden;
+      }
+      .stage::after {
+        content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+        width: 2px; margin-left: -1px;
+        background: repeating-linear-gradient(to bottom, rgba(255,255,255,.5) 0 7px, transparent 7px 14px);
+        z-index: 4; pointer-events: none;
+      }
+      .cell { position: relative; overflow: hidden; background: var(--black-cell); }
+      .cell video, .cell img.photo {
+        position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+      }
+      .cell video { filter: grayscale(1) contrast(1.06); }
+      .cell .cell-tag {
+        position: absolute; left: 0; right: 0; bottom: 8px; z-index: 2;
+        text-align: center; color: rgba(255,255,255,.75); font-size: 11.5px; letter-spacing: .1em;
+      }
+      .cell .cam-start {
+        position: absolute; inset: 0; z-index: 5;
+        display: flex; flex-direction: column; gap: 10px;
+        align-items: center; justify-content: center;
+        background: rgba(10,10,10,.82); color: #f5f1e6;
+        border: none; font-size: 14px; font-weight: 700; padding: 16px; text-align: center; line-height: 1.7;
+      }
+      .count-overlay {
+        position: absolute; inset: 0; z-index: 8;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Anton", sans-serif; font-size: clamp(90px, 22vw, 170px);
+        color: #fff; text-shadow: 0 4px 30px rgba(0,0,0,.55);
+        pointer-events: none;
+      }
+      .count-overlay.pop { animation: pop .45s ease-out; }
+      @keyframes pop { 0% { transform: scale(1.45); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+      .flash {
+        position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 9; pointer-events: none;
+      }
+      .flash.go { animation: flashA .38s ease-out; }
+      @keyframes flashA { 0% { opacity: .95; } 100% { opacity: 0; } }
+      .pose-hint {
+        max-width: 640px; margin: 14px auto 0; text-align: center;
+        font-size: 14.5px; color: #3c382c; line-height: 1.7;
+      }
+      .pose-hint strong { color: var(--ink); }
+      .controls {
+        max-width: 640px; margin: 18px auto 0;
+        display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      }
+      .shutter {
+        width: 76px; height: 76px; border-radius: 50%;
+        background: var(--ink); border: 5px solid var(--paper);
+        box-shadow: 0 0 0 2px var(--ink), 0 8px 18px rgba(0,0,0,.25);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 12px; font-weight: 900; letter-spacing: .05em;
+      }
+      .shutter:active { transform: scale(.94); }
+      .shutter:disabled { opacity: .35; }
+      .btn-sub {
+        background: var(--paper); border: 1.5px solid var(--ink); color: var(--ink);
+        border-radius: 999px; padding: 10px 18px; font-size: 13.5px; font-weight: 700;
+      }
+      .toolbar {
+        max-width: 640px; margin: 16px auto 0;
+        display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;
+      }
+      .chip {
+        background: transparent; border: 1.5px solid #a89e83; color: #4c4736;
+        border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700;
+      }
+      .chip.on { background: var(--ink); border-color: var(--ink); color: #fdfbf5; }
+      .toolbar .sep { font-size: 11px; color: var(--ink-soft); font-weight: 700; letter-spacing: .06em; }
+      .thumbs {
+        max-width: 640px; margin: 20px auto 0;
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+      }
+      .thumb {
+        position: relative; padding: 0; border: 3px solid transparent; border-radius: 8px;
+        background: var(--black-cell); aspect-ratio: 3 / 2; overflow: hidden; min-height: 0;
+      }
+      .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      .thumb .num {
+        position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        color: rgba(255,255,255,.65); font-family: "Anton", sans-serif; font-size: 22px;
+      }
+      .thumb.active { border-color: var(--ink); }
+      .thumb.done::after {
+        content: "済"; position: absolute; right: 5px; bottom: 4px;
+        color: #fff; font-size: 10.5px; font-weight: 900;
+        background: rgba(0,0,0,.55); border-radius: 4px; padding: 1px 5px;
+      }
+      .finish-row { max-width: 640px; margin: 22px auto 0; text-align: center; }
+      .btn-finish {
+        background: var(--ink); color: #fdfbf5; border: none; border-radius: 999px;
+        padding: 15px 38px; font-size: 16.5px; font-weight: 900; letter-spacing: .04em;
+      }
+      .btn-finish:disabled { opacity: .3; cursor: default; }
+
+      /* ---------- result ---------- */
+      .result-head { text-align: center; margin-bottom: 26px; }
+      .result-head .star { margin: 0 auto 6px; width: 40px; height: 40px; }
+      h2.display {
+        font-family: "Anton", sans-serif; font-weight: 400;
+        font-size: clamp(34px, 6vw, 52px); margin: 0 0 10px; line-height: 1.05;
+      }
+      .result-head p { color: #3c382c; font-size: 15px; line-height: 1.85; margin: 0 auto; max-width: 36em; }
+      .result-strip { max-width: 430px; margin: 0 auto; }
+      .result-strip img { width: 100%; display: block; }
+      .result-actions {
+        display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 28px;
+      }
+      .btn-share {
+        background: var(--ink); color: #fdfbf5; border: none; border-radius: 999px;
+        padding: 14px 30px; font-size: 15.5px; font-weight: 900;
+        display: inline-flex; align-items: center; gap: 9px;
+      }
+      .btn-save {
+        background: transparent; color: var(--ink); border: 2px solid var(--ink);
+        border-radius: 999px; padding: 12px 26px; font-size: 15px; font-weight: 700;
+      }
+      .result-sub { text-align: center; margin-top: 20px; }
+      .result-note {
+        max-width: 430px; margin: 22px auto 0; font-size: 13.5px; line-height: 1.8; color: var(--ink-soft);
+        border-top: 1px solid var(--line); padding-top: 16px;
+      }
+
+      #toast {
+        position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+        transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: #fdfbf5; font-size: 14px; font-weight: 700;
+        padding: 12px 22px; border-radius: 999px; opacity: 0; pointer-events: none;
+        transition: opacity .25s, transform .25s; z-index: 50; max-width: 92vw; text-align: center;
+        box-shadow: 0 10px 24px rgba(0,0,0,.3);
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      @media (max-width: 860px) {
+        .app { padding: 20px 14px 56px; }
+        .home-grid { grid-template-columns: 1fr; gap: 34px; min-height: 0; }
+        .home-copy { text-align: left; }
+        .strip-col { max-width: 400px; margin: 0 auto; width: 100%; }
+        .stage { border-width: 6px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .count-overlay.pop, .flash.go { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+
+      <!-- ================= HOME ================= -->
+      <section id="view-home">
+        <div class="home-grid">
+          <div class="home-copy">
+            <p class="brand">other half</p>
+            <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 L62 38 L99 38 L69 60 L80 97 L50 74 L20 97 L31 60 L1 38 L38 38 Z" fill="#16150f"/></svg>
+            <h1 class="display">4 POSES<br />1 SONG<br />2 CITIES</h1>
+            <p class="lede">
+              4コマの写真を、ふたりで半分ずつ撮り合うフォトブース。
+              まず自分の半分を撮って、画像のまま相手に送ります。
+              相手が残りの半分を撮ると、離れた場所にいても1枚のストリップが完成します。
+            </p>
+            <div class="home-actions">
+              <button class="btn-primary" id="btn-start">自分の半分を撮る
+                <svg width="17" height="15" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 C6 16.5 1 12.6 1 7.9 C1 4.4 3.7 2 6.8 2 C8.9 2 11 3.2 12 5.2 C13 3.2 15.1 2 17.2 2 C20.3 2 23 4.4 23 7.9 C23 12.6 18 16.5 12 21Z" fill="#fdfbf5"/></svg>
+              </button>
+              <button class="btn-ghost" id="btn-import">相手の半分を受け取った</button>
+              <input type="file" id="file-import" accept="image/*" class="hidden" />
+            </div>
+            <ol class="how">
+              <li><span><strong>自分の半分を撮る</strong> — 4コマ分、左半分だけ撮影（写真から選んでもOK）。仕上がりは白黒です。</span></li>
+              <li><span><strong>画像で送る</strong> — 撮り終えたら1枚の画像として書き出し、LINEなどでそのまま相手へ。サーバーに預けないので、回数制限で送れなくなることはありません。</span></li>
+              <li><span><strong>相手が仕上げる</strong> — 相手がこのページで画像を読み込み、右半分を撮ると自動で合成されます。</span></li>
+            </ol>
+          </div>
+          <div class="strip-col">
+            <div class="torn-wrap">
+              <div class="strip" data-torn>
+                <div class="frame">
+                  <div class="half"></div>
+                  <div class="half"><div class="dashed-box"></div><span class="tag">their half</span></div>
+                  <svg class="seam-heart" viewBox="0 0 58 52" aria-hidden="true"><path d="M29 48 C16 38 4 29.5 4 18.5 C4 9.8 10.6 4 18 4 C22.6 4 27.2 6.6 29 11 C30.8 6.6 35.4 4 40 4 C47.4 4 54 9.8 54 18.5 C54 29.5 42 38 29 48Z" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.4" stroke-dasharray="6 5"/></svg>
+                </div>
+                <div class="frame"><div class="half"></div><div class="half"></div></div>
+                <div class="frame"><div class="half"></div><div class="half"></div></div>
+                <div class="frame"><div class="half"></div><div class="half"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= BOOTH ================= -->
+      <section id="view-booth" class="hidden">
+        <div class="booth-head">
+          <button class="btn-back" id="btn-booth-back">← もどる</button>
+          <span class="pose-count" id="pose-count">POSE 1 / 4</span>
+          <span class="side-label" id="side-label">あなたの半分：左</span>
+          <button class="flip-side hidden" id="btn-flip-side">相手の半分は右／左を入れ替え</button>
+        </div>
+
+        <div class="stage-wrap">
+          <div class="stage" id="stage">
+            <div class="cell" id="cell-left"></div>
+            <div class="cell" id="cell-right"></div>
+            <svg class="seam-heart hidden" id="stage-heart" viewBox="0 0 58 52" aria-hidden="true"><path d="M29 48 C16 38 4 29.5 4 18.5 C4 9.8 10.6 4 18 4 C22.6 4 27.2 6.6 29 11 C30.8 6.6 35.4 4 40 4 C47.4 4 54 9.8 54 18.5 C54 29.5 42 38 29 48Z" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="2.4" stroke-dasharray="6 5"/></svg>
+            <div class="count-overlay hidden" id="count-overlay"></div>
+            <div class="flash" id="flash"></div>
+          </div>
+        </div>
+
+        <p class="pose-hint" id="pose-hint"></p>
+
+        <div class="controls">
+          <button class="btn-sub" id="btn-upload-frame">写真から選ぶ</button>
+          <button class="shutter" id="btn-shutter" aria-label="撮影する">撮影</button>
+          <button class="btn-sub" id="btn-flip-cam">カメラ切替</button>
+          <input type="file" id="file-frame" accept="image/*" class="hidden" />
+        </div>
+
+        <div class="toolbar">
+          <span class="sep">タイマー</span>
+          <button class="chip" data-timer="0">なし</button>
+          <button class="chip on" data-timer="3">3秒</button>
+          <button class="chip" data-timer="10">10秒</button>
+          <span class="sep">ビート</span>
+          <button class="chip" id="chip-beat">♪ オフ</button>
+          <button class="chip" id="chip-auto">ビートで自動撮影</button>
+        </div>
+
+        <div class="thumbs" id="thumbs"></div>
+
+        <div class="finish-row">
+          <button class="btn-finish" id="btn-finish" disabled>完成ストリップを見る</button>
+        </div>
+      </section>
+
+      <!-- ================= RESULT ================= -->
+      <section id="view-result" class="hidden">
+        <div class="result-head">
+          <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 2 L62 38 L99 38 L69 60 L80 97 L50 74 L20 97 L31 60 L1 38 L38 38 Z" fill="#16150f"/></svg>
+          <h2 class="display" id="result-title">YOUR HALF IS READY</h2>
+          <p id="result-desc"></p>
+        </div>
+        <div class="result-strip">
+          <div class="torn-wrap">
+            <div class="strip" data-torn style="padding:0; background:transparent;">
+              <img id="result-img" alt="フォトストリップ" />
+            </div>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="btn-share" id="btn-share">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v13m0-13L7.5 7.5M12 3l4.5 4.5M4 13v7a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 20v-7" stroke="#fdfbf5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            画像を共有する
+          </button>
+          <button class="btn-save" id="btn-download">画像を保存する</button>
+        </div>
+        <p class="result-note" id="result-note"></p>
+        <div class="result-sub">
+          <button class="btn-back" id="btn-retake">← 撮り直す</button>
+          <button class="btn-back" id="btn-home">最初からやり直す</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+      /* ============ geometry (export format) ============ */
+      var HALF_W = 600, HALF_H = 800;              // one half of a frame (3:4)
+      var FRAME_W = HALF_W * 2, FRAME_H = HALF_H;  // 1200 x 800
+      var PAD = 60, GAP = 44;
+      var STRIP_W = FRAME_W + PAD * 2;                       // 1320
+      var STRIP_H = PAD * 2 + FRAME_H * 4 + GAP * 3;         // 3452
+
+      var POSES = [
+        { title: "半分ハート", text: "手や指でハートの半分を、真ん中の線に合わせて作ってみて。相手がもう半分を合わせるとハートが完成します。" },
+        { title: "頬に手", text: "頬に手を当てて、顔を真ん中へぐっと寄せて。相手と頬がくっつくような位置が目安です。" },
+        { title: "手を真ん中へ", text: "ピースや手を真ん中の線のところで半分だけ。相手の手とつながるイメージで。" },
+        { title: "自由に", text: "最後は自由に。顔を寄せたり、変顔したり、ふたりで合わせたいポーズを。" }
+      ];
+
+      var state = {
+        mode: "fresh",            // "fresh" (shoot first half) | "complete" (fill partner's strip)
+        mySide: "left",
+        filledSide: null,
+        allSides: null,
+        shots: [null, null, null, null],    // my half canvases 600x800
+        partner: [null, null, null, null],  // partner half canvases or null
+        current: 0,
+        facing: "user",
+        stream: null,
+        cameraOn: false,
+        camError: null,
+        timerSec: 3,
+        counting: false,
+        autoRunning: false,
+        resultCanvas: null,
+        resultKind: "half"        // "half" | "full"
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function otherSide(s) { return s === "left" ? "right" : "left"; }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast"); t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+
+      /* ============ torn paper edges ============ */
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function tornClip(el, seed) {
+        var rnd = mulberry32(seed), pts = [], i, x, y;
+        var steps = 26, amp = 0.9; // percent jitter
+        for (i = 0; i <= steps; i++) { x = (i / steps) * 100; y = i === 0 || i === steps ? 0 : rnd() * amp; pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%"); }
+        for (i = 1; i <= steps; i++) { y = (i / steps) * 100; x = 100 - (i === steps ? 0 : rnd() * amp); pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%"); }
+        for (i = 1; i <= steps; i++) { x = 100 - (i / steps) * 100; y = 100 - (i === steps ? 0 : rnd() * amp); pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%"); }
+        for (i = 1; i < steps; i++) { y = 100 - (i / steps) * 100; x = i === 0 ? 0 : rnd() * amp; pts.push(x.toFixed(2) + "% " + y.toFixed(2) + "%"); }
+        el.style.clipPath = "polygon(" + pts.join(",") + ")";
+      }
+      document.querySelectorAll("[data-torn]").forEach(function (el, i) { tornClip(el, 1234 + i * 777); });
+
+      /* ============ image helpers ============ */
+      function makeCanvas(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+
+      function coverDraw(ctx, src, sw, sh, dx, dy, dw, dh) {
+        var scale = Math.max(dw / sw, dh / sh);
+        var cw = dw / scale, ch = dh / scale;
+        var sx = (sw - cw) / 2, sy = (sh - ch) / 2;
+        ctx.drawImage(src, sx, sy, cw, ch, dx, dy, dw, dh);
+      }
+
+      function toMono(canvas) {
+        var ctx = canvas.getContext("2d");
+        var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var d = img.data;
+        for (var i = 0; i < d.length; i += 4) {
+          var y = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          var v = (y - 128) * 1.07 + 132;
+          v = v < 0 ? 0 : v > 255 ? 255 : v;
+          d[i] = d[i + 1] = d[i + 2] = v;
+        }
+        ctx.putImageData(img, 0, 0);
+        return canvas;
+      }
+
+      function loadImageFromFile(file) {
+        return new Promise(function (resolve, reject) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () { resolve({ img: img, url: url }); };
+          img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image load failed")); };
+          img.src = url;
+        });
+      }
+
+      function imageToHalf(img) {
+        var c = makeCanvas(HALF_W, HALF_H);
+        coverDraw(c.getContext("2d"), img, img.naturalWidth, img.naturalHeight, 0, 0, HALF_W, HALF_H);
+        return toMono(c);
+      }
+
+      /* ============ views ============ */
+      function showView(name) {
+        ["home", "booth", "result"].forEach(function (v) {
+          $("view-" + v).classList.toggle("hidden", v !== name);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      /* ============ camera ============ */
+      var videoEl = document.createElement("video");
+      videoEl.setAttribute("playsinline", "");
+      videoEl.setAttribute("webkit-playsinline", "");
+      videoEl.setAttribute("autoplay", "");
+      videoEl.setAttribute("muted", "");
+      videoEl.playsInline = true;
+      videoEl.muted = true;
+      videoEl.defaultMuted = true;
+
+      function myCell() { return $("cell-" + state.mySide); }
+      function partnerCell() { return $("cell-" + otherSide(state.mySide)); }
+
+      function renderStage() {
+        var mine = myCell(), theirs = partnerCell();
+        mine.innerHTML = ""; theirs.innerHTML = "";
+
+        if (state.cameraOn) {
+          mine.appendChild(videoEl);
+          // Re-attaching the element can pause it on iOS Safari; resume playback.
+          var pr = videoEl.play();
+          if (pr && pr.catch) pr.catch(function () {});
+        } else {
+          var b = document.createElement("button");
+          b.className = "cam-start";
+          b.innerHTML = "カメラを起動する<br /><span style='font-weight:400;font-size:12.5px;opacity:.85'>" +
+            (state.camError || "タップするとカメラの許可を求められます") + "</span>";
+          b.addEventListener("click", startCamera);
+          mine.appendChild(b);
+        }
+        var tagM = document.createElement("span");
+        tagM.className = "cell-tag"; tagM.textContent = "your half";
+        mine.appendChild(tagM);
+
+        var p = state.partner[state.current];
+        if (state.mode === "complete" && p) {
+          var im = document.createElement("img");
+          im.className = "photo"; im.alt = "相手の半分";
+          im.src = p.toDataURL("image/jpeg", 0.85);
+          theirs.appendChild(im);
+        }
+        var tagT = document.createElement("span");
+        tagT.className = "cell-tag"; tagT.textContent = "their half";
+        theirs.appendChild(tagT);
+
+        $("stage-heart").classList.toggle("hidden", state.current !== 0);
+        $("pose-count").textContent = "POSE " + (state.current + 1) + " / 4";
+        $("side-label").textContent = "あなたの半分：" + (state.mySide === "left" ? "左" : "右") +
+          (state.mode === "complete" ? "（相手は" + (state.mySide === "left" ? "右" : "左") + "）" : "");
+        $("pose-hint").innerHTML = "ポーズ " + (state.current + 1) + "：<strong>" + POSES[state.current].title + "</strong> — " + POSES[state.current].text +
+          (state.shots[state.current] ? "<br />このコマは撮影済みです。シャッターを押すと撮り直しになります。" : "");
+        renderThumbs();
+        updateFinishBtn();
+      }
+
+      function cameraErrorMessage(err) {
+        var name = err && err.name ? err.name : "";
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          state.camError = "カメラが許可されていません。Safariのアドレスバー横のボタン→「Webサイト設定」でカメラを「許可」にしてから、もう一度タップしてください";
+          toast("カメラが許可されていません");
+        } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+          state.camError = "使えるカメラが見つかりませんでした";
+          toast("カメラが見つかりませんでした");
+        } else if (name === "NotReadableError" || name === "AbortError") {
+          state.camError = "カメラが他のアプリで使用中の可能性があります。他のアプリを閉じてからもう一度タップしてください";
+          toast("カメラを開けませんでした");
+        } else {
+          state.camError = "カメラを起動できませんでした（" + (name || "不明なエラー") + "）。Safariでこのページを開いているか確認してください";
+          toast("カメラを起動できませんでした");
+        }
+      }
+
+      function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          state.cameraOn = false;
+          state.camError = "このブラウザではページ内カメラが使えません。リンクをSafariで開いてください（LINEなどのアプリ内ブラウザではカメラが使えないことがあります）";
+          toast("このブラウザではカメラが使えません。Safariで開いてください");
+          renderStage();
+          return;
+        }
+        if (state.stream) { state.stream.getTracks().forEach(function (t) { t.stop(); }); state.stream = null; }
+        state.camError = null;
+        // iOS Safari: the video element must be in the DOM before play() is
+        // called, so mount it first, then request the stream.
+        state.cameraOn = true;
+        renderStage();
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing }, audio: false })
+          .catch(function (err) {
+            // Retry with loose constraints if the facingMode constraint fails.
+            if (err && (err.name === "OverconstrainedError" || err.name === "NotFoundError")) {
+              return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            }
+            throw err;
+          })
+          .then(function (stream) {
+            state.stream = stream;
+            videoEl.srcObject = stream;
+            var p = videoEl.play();
+            if (p && p.catch) p.catch(function () {});
+            renderStage();
+          })
+          .catch(function (err) {
+            state.cameraOn = false;
+            state.stream = null;
+            cameraErrorMessage(err);
+            renderStage();
+          });
+      }
+
+      function stopCamera() {
+        if (state.stream) { state.stream.getTracks().forEach(function (t) { t.stop(); }); }
+        state.stream = null; state.cameraOn = false;
+      }
+
+      function captureFromVideo() {
+        if (!state.cameraOn || !videoEl.videoWidth) return null;
+        var c = makeCanvas(HALF_W, HALF_H);
+        // No mirroring: save the frame exactly as the camera sees it.
+        coverDraw(c.getContext("2d"), videoEl, videoEl.videoWidth, videoEl.videoHeight, 0, 0, HALF_W, HALF_H);
+        return toMono(c);
+      }
+
+      /* ============ audio: beeps + beat ============ */
+      var AC = null;
+      function audioCtx() {
+        if (!AC) { var Cls = window.AudioContext || window.webkitAudioContext; if (Cls) AC = new Cls(); }
+        if (AC && AC.state === "suspended") AC.resume();
+        return AC;
+      }
+      function beep(freq, dur, when) {
+        var ctx = audioCtx(); if (!ctx) return;
+        var t = ctx.currentTime + (when || 0);
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + dur + 0.03);
+      }
+      function shutterSound() {
+        var ctx = audioCtx(); if (!ctx) return;
+        beep(1900, 0.05, 0); beep(1200, 0.07, 0.06);
+      }
+
+      var Beat = {
+        playing: false, bpm: 104, beat: 0, nextTime: 0, timer: null, waiters: [],
+        start: function () {
+          var ctx = audioCtx(); if (!ctx || this.playing) return;
+          this.playing = true; this.beat = 0;
+          this.nextTime = ctx.currentTime + 0.08;
+          var self = this;
+          this.timer = setInterval(function () { self.schedule(); }, 25);
+        },
+        stop: function () {
+          this.playing = false;
+          if (this.timer) clearInterval(this.timer);
+          this.timer = null; this.waiters = [];
+        },
+        schedule: function () {
+          var ctx = AC; if (!ctx) return;
+          var spb = 60 / this.bpm;
+          while (this.nextTime < ctx.currentTime + 0.12) {
+            this.playBeat(this.beat, this.nextTime);
+            var delay = Math.max(0, (this.nextTime - ctx.currentTime) * 1000);
+            var ws = this.waiters; this.waiters = [];
+            ws.forEach(function (fn) { setTimeout(fn, delay); });
+            this.nextTime += spb; this.beat++;
+          }
+        },
+        noiseBuffer: null,
+        playBeat: function (b, t) {
+          var ctx = AC; if (!ctx) return;
+          // kick
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(150, t);
+          o.frequency.exponentialRampToValueAtTime(48, t + 0.11);
+          g.gain.setValueAtTime(0.5, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.16);
+          // snare on 2 & 4
+          if (b % 4 === 1 || b % 4 === 3) this.noise(t, 0.09, 1800, 0.16);
+          // hat offbeat
+          this.noise(t + (60 / this.bpm) / 2, 0.03, 7000, 0.05);
+        },
+        noise: function (t, dur, freq, vol) {
+          var ctx = AC;
+          if (!this.noiseBuffer) {
+            var buf = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate);
+            var ch = buf.getChannelData(0);
+            for (var i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+            this.noiseBuffer = buf;
+          }
+          var src = ctx.createBufferSource(); src.buffer = this.noiseBuffer;
+          var f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = freq;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          src.connect(f); f.connect(g); g.connect(ctx.destination);
+          src.start(t); src.stop(t + dur + 0.02);
+        },
+        next: function () {
+          var self = this;
+          return new Promise(function (res) { self.waiters.push(res); });
+        }
+      };
+
+      /* ============ shooting flow ============ */
+      function showCount(n) {
+        var o = $("count-overlay");
+        o.textContent = n; o.classList.remove("hidden", "pop");
+        void o.offsetWidth;
+        o.classList.add("pop");
+      }
+      function hideCount() { $("count-overlay").classList.add("hidden"); }
+      function doFlash() {
+        var f = $("flash");
+        f.classList.remove("go"); void f.offsetWidth; f.classList.add("go");
+      }
+
+      function acceptShot(canvas) {
+        state.shots[state.current] = canvas;
+        shutterSound(); doFlash();
+        var next = state.shots.findIndex(function (s) { return !s; });
+        if (next !== -1) { state.current = next; }
+        renderStage();
+        if (next === -1) toast("4コマそろいました。「完成ストリップを見る」を押してください");
+      }
+
+      function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+      function manualShoot() {
+        if (state.counting || state.autoRunning) return;
+        if (!state.cameraOn) { toast("まずカメラを起動するか、「写真から選ぶ」を使ってください"); return; }
+        state.counting = true;
+        var t = state.timerSec;
+        (function step() {
+          if (t > 0) { showCount(t); beep(760, 0.09); t--; setTimeout(step, 720); }
+          else {
+            hideCount();
+            var shot = captureFromVideo();
+            state.counting = false;
+            if (shot) acceptShot(shot);
+            else toast("撮影できませんでした。もう一度お試しください");
+          }
+        })();
+      }
+
+      function autoShoot() {
+        if (state.autoRunning || state.counting) return;
+        if (!state.cameraOn) { toast("まずカメラを起動してください（自動撮影はカメラ専用です）"); return; }
+        var first = state.shots.findIndex(function (s) { return !s; });
+        if (first === -1) { toast("4コマとも撮影済みです"); return; }
+        state.autoRunning = true;
+        state.current = first; renderStage();
+        Beat.start();
+        (async function () {
+          for (var i = first; i < 4; i++) {
+            if (!state.autoRunning) break;
+            if (state.shots[i]) continue;
+            state.current = i; renderStage();
+            for (var n = 4; n >= 1; n--) { await Beat.next(); if (!state.autoRunning) break; showCount(n); }
+            if (!state.autoRunning) break;
+            await Beat.next();
+            hideCount();
+            var shot = captureFromVideo();
+            if (shot) { state.shots[i] = shot; shutterSound(); doFlash(); renderStage(); }
+            await Beat.next();
+          }
+          hideCount();
+          state.autoRunning = false;
+          if (!$("chip-beat").classList.contains("on")) Beat.stop();
+          updateFinishBtn();
+          if (state.shots.every(function (s) { return !!s; })) toast("4コマそろいました。「完成ストリップを見る」を押してください");
+        })();
+      }
+
+      /* ============ thumbs / finish ============ */
+      function frameThumb(i) {
+        var c = makeCanvas(300, 200), ctx = c.getContext("2d");
+        ctx.fillStyle = "#111110"; ctx.fillRect(0, 0, 300, 200);
+        var sides = { left: null, right: null };
+        sides[state.mySide] = state.shots[i];
+        if (state.mode === "complete") sides[otherSide(state.mySide)] = state.partner[i];
+        ["left", "right"].forEach(function (s, k) {
+          if (sides[s]) ctx.drawImage(sides[s], k * 150, 0, 150, 200);
+        });
+        return c.toDataURL("image/jpeg", 0.8);
+      }
+
+      function renderThumbs() {
+        var wrap = $("thumbs"); wrap.innerHTML = "";
+        for (var i = 0; i < 4; i++) {
+          (function (i) {
+            var b = document.createElement("button");
+            b.className = "thumb" + (i === state.current ? " active" : "") + (state.shots[i] ? " done" : "");
+            b.setAttribute("aria-label", "ポーズ " + (i + 1) + (state.shots[i] ? "（撮影済み・タップで撮り直し）" : ""));
+            if (state.shots[i] || (state.mode === "complete" && state.partner[i])) {
+              var im = document.createElement("img");
+              im.alt = ""; im.src = frameThumb(i);
+              b.appendChild(im);
+            } else {
+              var n = document.createElement("span");
+              n.className = "num"; n.textContent = i + 1;
+              b.appendChild(n);
+            }
+            b.addEventListener("click", function () {
+              if (state.counting || state.autoRunning) return;
+              state.current = i; renderStage();
+            });
+            wrap.appendChild(b);
+          })(i);
+        }
+      }
+
+      function updateFinishBtn() {
+        var all = state.shots.every(function (s) { return !!s; });
+        var btn = $("btn-finish");
+        btn.disabled = !all;
+        btn.textContent = state.mode === "complete" ? "完成ストリップを見る" : "自分の半分ストリップを見る";
+      }
+
+      /* ============ strip composition ============ */
+      function buildStrip() {
+        var c = makeCanvas(STRIP_W, STRIP_H), ctx = c.getContext("2d");
+        ctx.fillStyle = "#fbf9f3"; ctx.fillRect(0, 0, STRIP_W, STRIP_H);
+        for (var i = 0; i < 4; i++) {
+          var y = PAD + i * (FRAME_H + GAP);
+          ctx.fillStyle = "#111110"; ctx.fillRect(PAD, y, FRAME_W, FRAME_H);
+          var sides = { left: null, right: null };
+          sides[state.mySide] = state.shots[i];
+          if (state.mode === "complete") sides[otherSide(state.mySide)] = state.partner[i];
+          if (sides.left) ctx.drawImage(sides.left, PAD, y, HALF_W, HALF_H);
+          if (sides.right) ctx.drawImage(sides.right, PAD + HALF_W, y, HALF_W, HALF_H);
+          ctx.fillStyle = "rgba(255,255,255,0.14)";
+          ctx.fillRect(PAD + HALF_W - 1, y, 2, FRAME_H);
+        }
+        ctx.fillStyle = "#8a8268";
+        ctx.font = "700 26px 'Noto Sans JP', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("★ other half", STRIP_W / 2, STRIP_H - 18);
+        return c;
+      }
+
+      function canvasToJpegBlob(canvas) {
+        return new Promise(function (res) { canvas.toBlob(res, "image/jpeg", 0.92); });
+      }
+
+      function downloadBlob(blob, name) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      }
+
+      function showResult() {
+        state.resultCanvas = buildStrip();
+        state.resultKind = state.mode === "complete" ? "full" : "half";
+        if (state.resultKind === "half") {
+          $("result-title").textContent = "YOUR HALF IS READY";
+          $("result-desc").textContent = "あなたの半分が撮れました。この画像を相手に送ってください。相手がこのページで読み込んで残りの半分を撮ると、1枚のストリップが完成します。";
+          $("result-note").textContent = "送り方：上の「画像を共有する」からLINEなどへ送るか、「画像を保存する」で端末に保存してから送ってください。画像はこの端末の中で作られていて、枚数の上限で送れなくなることはありません。";
+        } else {
+          $("result-title").textContent = "COMPLETE ★";
+          $("result-desc").textContent = "ふたりの半分が合わさって、ストリップが完成しました。画像として保存・共有できます。";
+          $("result-note").textContent = "完成した画像は上のボタンから共有・保存できます。相手にもぜひ送ってあげてください。";
+        }
+        canvasToJpegBlob(state.resultCanvas).then(function (blob) {
+          $("result-img").src = URL.createObjectURL(blob);
+        });
+        showView("result");
+      }
+
+      /* ============ import partner half ============ */
+      function meanLuminance(canvas) {
+        var t = makeCanvas(30, 40), ctx = t.getContext("2d");
+        ctx.drawImage(canvas, 0, 0, 30, 40);
+        var d = ctx.getImageData(0, 0, 30, 40).data, sum = 0, n = 0;
+        for (var i = 0; i < d.length; i += 16) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; }
+        return sum / n;
+      }
+
+      function sliceHalf(srcCanvas, x, y, w, h) {
+        var c = makeCanvas(HALF_W, HALF_H);
+        c.getContext("2d").drawImage(srcCanvas, x, y, w, h, 0, 0, HALF_W, HALF_H);
+        return c;
+      }
+
+      async function importStrip(file) {
+        var loaded;
+        try { loaded = await loadImageFromFile(file); }
+        catch (e) { toast("画像を読み込めませんでした"); return; }
+        var img = loaded.img;
+        var src = makeCanvas(img.naturalWidth, img.naturalHeight);
+        src.getContext("2d").drawImage(img, 0, 0);
+        URL.revokeObjectURL(loaded.url);
+
+        var W = src.width, H = src.height;
+        var aspect = W / H, expected = STRIP_W / STRIP_H;
+        var padX, padY, fw, fh, gap;
+        if (Math.abs(aspect - expected) / expected < 0.18) {
+          var sx = W / STRIP_W, sy = H / STRIP_H;
+          padX = PAD * sx; padY = PAD * sy; fw = FRAME_W * sx; fh = FRAME_H * sy; gap = GAP * sy;
+        } else {
+          padX = W * 0.05; padY = H * 0.02;
+          fw = W - padX * 2;
+          gap = H * 0.013;
+          fh = (H - padY * 2 - gap * 3) / 4;
+        }
+        var halfW = fw / 2;
+        var lefts = [], rights = [], leftMeans = [], rightMeans = [];
+        for (var i = 0; i < 4; i++) {
+          var y = padY + i * (fh + gap);
+          var L = sliceHalf(src, padX, y, halfW, fh);
+          var R = sliceHalf(src, padX + halfW, y, halfW, fh);
+          lefts.push(L); rights.push(R);
+          leftMeans.push(meanLuminance(L)); rightMeans.push(meanLuminance(R));
+        }
+        var leftFilled = 0, rightFilled = 0;
+        for (var j = 0; j < 4; j++) {
+          if (leftMeans[j] > 26) leftFilled++;
+          if (rightMeans[j] > 26) rightFilled++;
+        }
+        if (leftFilled >= 3 && rightFilled >= 3) {
+          // already a completed strip
+          state.mode = "complete";
+          state.mySide = "right";
+          state.partner = lefts.map(toMono);
+          state.shots = rights.map(toMono);
+          state.resultCanvas = buildStrip();
+          state.resultKind = "full";
+          $("result-title").textContent = "COMPLETE ★";
+          $("result-desc").textContent = "完成済みのストリップを読み込みました。そのまま保存・共有できます。";
+          $("result-note").textContent = "新しく撮り直したい場合は「最初からやり直す」から始めてください。";
+          canvasToJpegBlob(state.resultCanvas).then(function (blob) { $("result-img").src = URL.createObjectURL(blob); });
+          showView("result");
+          toast("完成済みのストリップを読み込みました");
+          return;
+        }
+        if (leftFilled < 2 && rightFilled < 2) {
+          toast("写真が入っている半分を見つけられませんでした。other halfで書き出した画像を選んでください");
+          return;
+        }
+        var filledSide = leftFilled >= rightFilled ? "left" : "right";
+        state.mode = "complete";
+        state.allSides = { left: lefts.map(toMono), right: rights.map(toMono) };
+        state.filledSide = filledSide;
+        state.partner = state.allSides[filledSide];
+        state.mySide = otherSide(filledSide);
+        state.shots = [null, null, null, null];
+        state.current = 0;
+        $("btn-flip-side").classList.remove("hidden");
+        $("btn-flip-side").textContent = "相手の半分は" + (filledSide === "left" ? "左" : "右") + "（違ったら入れ替え）";
+        showView("booth");
+        renderStage();
+        startCamera();
+        toast("相手の半分（" + (filledSide === "left" ? "左" : "右") + "）を読み込みました。あなたの半分を撮ってください");
+      }
+
+      /* ============ wiring ============ */
+      function resetAll() {
+        stopCamera();
+        if (Beat.playing) Beat.stop();
+        state.mode = "fresh"; state.mySide = "left";
+        state.filledSide = null; state.allSides = null;
+        state.shots = [null, null, null, null];
+        state.partner = [null, null, null, null];
+        state.current = 0; state.counting = false; state.autoRunning = false;
+        state.camError = null;
+        $("btn-flip-side").classList.add("hidden");
+      }
+
+      $("btn-start").addEventListener("click", function () {
+        resetAll();
+        showView("booth");
+        renderStage();
+        startCamera();
+      });
+
+      $("btn-import").addEventListener("click", function () { $("file-import").click(); });
+      $("file-import").addEventListener("change", function (e) {
+        if (e.target.files && e.target.files[0]) importStrip(e.target.files[0]);
+        e.target.value = "";
+      });
+
+      $("btn-booth-back").addEventListener("click", function () {
+        if (state.autoRunning) { state.autoRunning = false; Beat.stop(); hideCount(); }
+        stopCamera();
+        showView("home");
+      });
+
+      $("btn-shutter").addEventListener("click", manualShoot);
+
+      $("btn-upload-frame").addEventListener("click", function () { $("file-frame").click(); });
+      $("file-frame").addEventListener("change", function (e) {
+        var f = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!f) return;
+        loadImageFromFile(f).then(function (loaded) {
+          var half = imageToHalf(loaded.img);
+          URL.revokeObjectURL(loaded.url);
+          acceptShot(half);
+        }).catch(function () { toast("画像を読み込めませんでした"); });
+      });
+
+      $("btn-flip-cam").addEventListener("click", function () {
+        state.facing = state.facing === "user" ? "environment" : "user";
+        if (state.cameraOn) startCamera(); else renderStage();
+      });
+
+      document.querySelectorAll("[data-timer]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          document.querySelectorAll("[data-timer]").forEach(function (c) { c.classList.remove("on"); });
+          chip.classList.add("on");
+          state.timerSec = parseInt(chip.getAttribute("data-timer"), 10);
+        });
+      });
+
+      $("chip-beat").addEventListener("click", function () {
+        var on = this.classList.toggle("on");
+        this.textContent = on ? "♪ オン" : "♪ オフ";
+        if (on) Beat.start(); else if (!state.autoRunning) Beat.stop();
+      });
+
+      $("chip-auto").addEventListener("click", function () {
+        if (state.autoRunning) { state.autoRunning = false; Beat.stop(); hideCount(); return; }
+        autoShoot();
+      });
+
+      $("btn-flip-side").addEventListener("click", function () {
+        if (!state.allSides) return;
+        state.filledSide = otherSide(state.filledSide);
+        state.partner = state.allSides[state.filledSide];
+        state.mySide = otherSide(state.filledSide);
+        this.textContent = "相手の半分は" + (state.filledSide === "left" ? "左" : "右") + "（違ったら入れ替え）";
+        renderStage();
+      });
+
+      $("btn-finish").addEventListener("click", function () {
+        if (state.shots.every(function (s) { return !!s; })) { stopCamera(); showResult(); }
+      });
+
+      $("btn-share").addEventListener("click", async function () {
+        if (!state.resultCanvas) return;
+        var name = state.resultKind === "full" ? "other-half-complete.jpg" : "other-half-my-half.jpg";
+        var blob = await canvasToJpegBlob(state.resultCanvas);
+        var file = new File([blob], name, { type: "image/jpeg" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file] }); return; }
+          catch (e) { if (e && e.name === "AbortError") return; }
+        }
+        downloadBlob(blob, name);
+        toast("共有シートが使えないため、画像を保存しました");
+      });
+
+      $("btn-download").addEventListener("click", async function () {
+        if (!state.resultCanvas) return;
+        var name = state.resultKind === "full" ? "other-half-complete.jpg" : "other-half-my-half.jpg";
+        var blob = await canvasToJpegBlob(state.resultCanvas);
+        downloadBlob(blob, name);
+        toast("画像を保存しました");
+      });
+
+      $("btn-retake").addEventListener("click", function () {
+        showView("booth");
+        renderStage();
+        startCamera();
+      });
+
+      $("btn-home").addEventListener("click", function () {
+        resetAll();
+        showView("home");
+      });
+    </script>
+  </body>
+</html>
