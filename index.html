@@ -434,6 +434,8 @@
         facing: "user",
         stream: null,
         cameraOn: false,
+        cameraStarting: false,
+        camGen: 0,
         camError: null,
         timerSec: 3,
         counting: false,
@@ -545,6 +547,13 @@
           // Re-attaching the element can pause it on iOS Safari; resume playback.
           var pr = videoEl.play();
           if (pr && pr.catch) pr.catch(function () {});
+          if (!state.stream) {
+            var wait = document.createElement("div");
+            wait.className = "cam-start";
+            wait.style.pointerEvents = "none";
+            wait.textContent = "カメラを起動しています…";
+            mine.appendChild(wait);
+          }
         } else {
           var b = document.createElement("button");
           b.className = "cam-start";
@@ -581,7 +590,7 @@
       function cameraErrorMessage(err) {
         var name = err && err.name ? err.name : "";
         if (name === "NotAllowedError" || name === "SecurityError") {
-          state.camError = "カメラが許可されていません。Safariのアドレスバー横のボタン→「Webサイト設定」でカメラを「許可」にしてから、もう一度タップしてください";
+          state.camError = "カメラが許可されていません。Safariで開いている場合はアドレスバー横のボタン→「Webサイト設定」でカメラを「許可」にしてください。LINEなどのアプリ内ブラウザでは許可が通らないことがあるので、その場合はこのリンクをSafariで開き直してから、もう一度タップしてください";
           toast("カメラが許可されていません");
         } else if (name === "NotFoundError" || name === "OverconstrainedError") {
           state.camError = "使えるカメラが見つかりませんでした";
@@ -595,7 +604,16 @@
         }
       }
 
+      var camWatchdog = null;
+      function clearCamWatchdog() {
+        if (camWatchdog) { clearTimeout(camWatchdog); camWatchdog = null; }
+      }
+
       function startCamera() {
+        // Guard against overlapping starts: a second getUserMedia while one
+        // is in flight can kill the first stream on iOS and leave a black,
+        // dead preview.
+        if (state.cameraStarting) return;
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           state.cameraOn = false;
           state.camError = "このブラウザではページ内カメラが使えません。リンクをSafariで開いてください（LINEなどのアプリ内ブラウザではカメラが使えないことがあります）";
@@ -603,36 +621,81 @@
           renderStage();
           return;
         }
+        var gen = ++state.camGen;
+        var hadStream = !!state.stream;
         if (state.stream) { state.stream.getTracks().forEach(function (t) { t.stop(); }); state.stream = null; }
+        clearCamWatchdog();
         state.camError = null;
+        state.cameraStarting = true;
         // iOS Safari: the video element must be in the DOM before play() is
         // called, so mount it first, then request the stream.
         state.cameraOn = true;
         renderStage();
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing }, audio: false })
-          .catch(function (err) {
-            // Retry with loose constraints if the facingMode constraint fails.
-            if (err && (err.name === "OverconstrainedError" || err.name === "NotFoundError")) {
-              return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-            }
-            throw err;
-          })
-          .then(function (stream) {
-            state.stream = stream;
-            videoEl.srcObject = stream;
-            var p = videoEl.play();
-            if (p && p.catch) p.catch(function () {});
-            renderStage();
-          })
-          .catch(function (err) {
-            state.cameraOn = false;
-            state.stream = null;
-            cameraErrorMessage(err);
-            renderStage();
-          });
+        // When re-acquiring (camera flip), give iOS a moment to release the
+        // old camera before asking for a new stream, or the request can fail
+        // with NotReadableError and the camera looks broken.
+        setTimeout(function () {
+          if (gen !== state.camGen) { state.cameraStarting = false; return; }
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: state.facing }, audio: false })
+            .catch(function (err) {
+              // Retry with loose constraints if the facingMode constraint fails.
+              if (err && (err.name === "OverconstrainedError" || err.name === "NotFoundError")) {
+                return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+              }
+              throw err;
+            })
+            .then(function (stream) {
+              state.cameraStarting = false;
+              if (gen !== state.camGen) {
+                // The booth was left or restarted while waiting: drop it.
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                return;
+              }
+              state.stream = stream;
+              // If the OS or another app takes the camera away mid-session,
+              // fall back to the start button instead of a frozen frame.
+              stream.getVideoTracks().forEach(function (tr) {
+                tr.onended = function () {
+                  if (state.stream !== stream) return;
+                  state.stream = null; state.cameraOn = false;
+                  clearCamWatchdog();
+                  state.camError = "カメラが停止してしまいました。もう一度タップして起動してください";
+                  renderStage();
+                };
+              });
+              videoEl.srcObject = stream;
+              var p = videoEl.play();
+              if (p && p.catch) p.catch(function () {});
+              renderStage();
+              // Watchdog: a stream can "succeed" yet never deliver frames
+              // (black preview). Detect that and offer a clean retry.
+              clearCamWatchdog();
+              camWatchdog = setTimeout(function () {
+                camWatchdog = null;
+                if (gen !== state.camGen || state.stream !== stream || !state.cameraOn) return;
+                if (!videoEl.videoWidth || videoEl.readyState < 2) {
+                  stopCamera();
+                  state.camError = "カメラの映像が届きませんでした。もう一度タップして起動し直してください。それでも直らない場合は、このリンクをSafariで開き直してください";
+                  toast("カメラの映像が届きませんでした");
+                  renderStage();
+                }
+              }, 4000);
+            })
+            .catch(function (err) {
+              state.cameraStarting = false;
+              if (gen !== state.camGen) return;
+              state.cameraOn = false;
+              state.stream = null;
+              cameraErrorMessage(err);
+              renderStage();
+            });
+        }, hadStream ? 350 : 0);
       }
 
       function stopCamera() {
+        state.camGen++;
+        state.cameraStarting = false;
+        clearCamWatchdog();
         if (state.stream) { state.stream.getTracks().forEach(function (t) { t.stop(); }); }
         state.stream = null; state.cameraOn = false;
       }
